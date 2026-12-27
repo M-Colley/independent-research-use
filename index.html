@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Independent Research Use</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="icons/32.png" />
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="frame bar">
+        <button id="home" class="brand">
+          <img width="34" height="34" src="icons/48.png" alt="" />Independent
+          Research Use
+        </button>
+        <div class="actions">
+          <button id="info" class="link">How it works</button
+          ><button id="back" class="outline" hidden>New search</button>
+        </div>
+      </div>
+    </header>
+    <main class="frame">
+      <section id="lookup">
+        <div class="intro">
+          <p class="tag">RESEARCH ASSESSMENT &nbsp; / &nbsp; PILOT</p>
+          <h1>Who used the research?</h1>
+          <p class="deck">
+            Find citing papers with OpenAlex. Check the evidence and count each
+            independent team once over five years.
+          </p>
+          <form id="searchBox">
+            <label for="query"
+              >Researcher name, OpenAlex author ID or ORCID</label
+            >
+            <div class="inputLine">
+              <input
+                id="query"
+                type="search"
+                required
+                maxlength="200"
+                placeholder="Search for a researcher"
+              /><button class="primary" type="submit">Search OpenAlex</button>
+            </div>
+          </form>
+          <p id="origin" class="hint"></p>
+          <p class="hint">
+            Search sends your query to OpenAlex. Selecting a result sends public
+            author and work IDs. Scholar titles and your reviews stay on this
+            device.
+          </p>
+          <div id="choices"></div>
+          <div class="bottom">
+            <button class="link" id="example">
+              Explore an offline example →</button
+            ><button class="link faint" id="forget">Clear local data</button>
+          </div>
+          <div id="recent"></div>
+        </div>
+      </section>
+      <p id="message" role="status" hidden></p>
+      <section id="results" hidden>
+        <div class="between">
+          <div>
+            <p id="subtitle" class="tag"></p>
+            <h1 id="name"></h1>
+            <p id="org"></p>
+          </div>
+          <div class="actions">
+            <button id="refresh" class="outline">Refresh</button
+            ><button id="download" class="primary">Export evidence ↓</button>
+          </div>
+        </div>
+        <p id="match" class="notice" hidden></p>
+        <section class="stats" aria-label="Review summary">
+          <div class="score">
+            <h2>Independent teams</h2>
+            <strong id="score"></strong>
+            <p id="scoreText"></p>
+          </div>
+          <div>
+            <h2>Citing papers loaded</h2>
+            <strong id="papers"></strong>
+            <p id="paperText"></p>
+          </div>
+          <div>
+            <h2>Distinct first authors</h2>
+            <strong id="leads"></strong>
+            <p>No known author overlap and usable IDs</p>
+          </div>
+        </section>
+        <p id="coverage" class="hint"></p>
+        <div class="between toolbar">
+          <nav id="switch" aria-label="Filter papers">
+            <button data-filter="all">All</button
+            ><button data-filter="pending">Unreviewed</button
+            ><button data-filter="reviewed">Reviewed</button
+            ><button data-filter="use">Verified uses</button>
+          </nav>
+          <label
+            ><span class="sr">Filter loaded references</span
+            ><input
+              id="filter"
+              type="search"
+              placeholder="Filter by title, author or team"
+          /></label>
+        </div>
+        <div id="feed"></div>
+        <div class="foot">
+          <button id="more" class="outline" hidden>
+            Load next 100 citing papers
+          </button>
+          <p id="limit" class="hint"></p>
+        </div>
+      </section>
+    </main>
+    <dialog id="method">
+      <form method="dialog"><button class="outline close">Close</button></form>
+      <h2>How the count works</h2>
+      <p>
+        Choose the author using their affiliation or ORCID. Check which original
+        works the papers cite. A matching name alone can identify the wrong
+        person.
+      </p>
+      <p>
+        Follow the links to inspect methods, code or other evidence. Confirm the
+        researcher’s contribution, actual use and independent project
+        leadership. Reuse the same team label across all papers under common
+        leadership. A team adds one point while any verified use falls in the
+        rolling five-year window.
+      </p>
+      <p>
+        First authors provide a descriptive count. A shared author ID with the
+        researcher or any matched source author removes a paper from that count.
+        Missing or potentially truncated author lists also exclude it. People
+        and independent teams can differ.
+      </p>
+      <p>
+        The local score reflects your decisions. A blank score means no current
+        decisions. A zero means you reviewed at least one paper and confirmed no
+        uses. The score can miss unindexed work and uses outside the sample.
+      </p>
+      <h2>Data and privacy</h2>
+      <p>
+        Clicking the extension reads the name and up to 100 displayed titles on
+        a Scholar profile for local comparison. OpenAlex receives your search
+        query and public IDs when you request results. A recent author selection
+        uses the same service when its 24-hour cache expires. There is no
+        background polling.
+      </p>
+      <p>
+        The last five result sets and your decisions are stored in this Chrome
+        profile. Use Clear local data to erase them. Exported files remain on
+        your device. The example uses fictional data and resets when reopened.
+      </p>
+      <p>
+        <a
+          href="https://openalex.org/"
+          rel="noopener noreferrer"
+          target="_blank"
+          >OpenAlex</a
+        >
+        provides the bibliographic metadata. This independent pilot does not
+        send reviews to a server.
+      </p>
+    </dialog>
+    <dialog id="edit">
+      <form id="review">
+        <p class="tag">CHECK EVIDENCE</p>
+        <h2 id="reviewTitle"></h2>
+        <p id="context" class="hint"></p>
+        <label for="source">Research output used</label
+        ><select id="source"></select>
+        <label for="team">Independent team or project lead</label>
+        <input
+          id="team"
+          list="teams"
+          required
+          maxlength="160"
+          placeholder="Use a consistent label for the same team"
+        /><datalist id="teams"></datalist>
+        <label for="proof">Evidence link (HTTPS)</label
+        ><input
+          id="proof"
+          type="url"
+          required
+          pattern="https://.+"
+          maxlength="1600"
+        />
+        <label for="note">What did they use and where is the evidence?</label
+        ><textarea
+          id="note"
+          rows="3"
+          maxlength="1600"
+          required
+          placeholder="Describe the use and cite a section, page or file."
+        ></textarea>
+        <label class="check"
+          ><input id="confirmUse" type="checkbox" required />I checked the
+          researcher’s role, the use and the independence of the adopting
+          team.</label
+        >
+        <div class="actions">
+          <button type="button" class="outline" id="cancel">Cancel</button
+          ><button type="submit" class="primary">Save verified use</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

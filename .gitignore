@@ -1,0 +1,10 @@
+# Keep local review exports and development files out of source control.
+IRU-*.json
+*.zip
+*.crx
+*.pem
+.env
+.env.*
+node_modules/
+.DS_Store
+Thumbs.db
