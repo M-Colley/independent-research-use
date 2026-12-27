@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "minimum_chrome_version": "130",
   "name": "Independent Research Use",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Explore research use with OpenAlex. Click on a Google Scholar profile to read its displayed name and up to 100 titles locally.",
   "permissions": ["activeTab", "scripting", "storage"],
   "host_permissions": ["https://api.openalex.org/*"],

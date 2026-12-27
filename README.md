@@ -18,6 +18,8 @@ The extension runs locally without a subscription, API key or build step. You ve
 4. Use **No use confirmed** for a reviewed paper without convincing evidence. Leave uncertain cases unreviewed. **Undo decision** removes that paper's saved decision. **Reviewed** includes earlier decisions still within the five-year window, even if those papers have left the current results page.
 5. Select **Export evidence** for a JSON record of the current sample and all saved decisions for one person. **New search** lists all saved researchers. **Export local scores** downloads their current counts, review totals and identities. Exports support inspection and analysis. The pilot has no import function.
 
+Open tabs share saved decisions. If another tab changes a decision while you edit it, the extension keeps the saved decision and leaves your draft open. Copy the draft before closing the form. Reopen the paper to compare your notes with the latest decision.
+
 ## Interpret the numbers
 
 | Display | Meaning |
@@ -42,6 +44,6 @@ The extension caches up to five result sets in the current Chrome profile. Openi
 
 ## Tests and license
 
-Run `node --test "tests/*.test.mjs"` from this folder with Node.js 24 or later. The offline tests cover the extension package, permissions, simulated Scholar markup and browser APIs, date boundaries, duplicates, incomplete metadata, rate limits and data minimization.
+Run `node --test "tests/*.test.mjs"` from this folder with Node.js 24 or later. The offline tests cover the extension package, permissions, simultaneous edits, simulated Scholar markup and browser APIs, date boundaries, duplicates, incomplete metadata, rate limits and data minimization.
 
 Code and synthetic examples use the [MIT license](LICENSE). OpenAlex provides [CC0 metadata](https://help.openalex.org/access/snapshot/). Individual papers retain their own licenses.

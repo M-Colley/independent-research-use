@@ -10,6 +10,7 @@ import {
 } from "./core.mjs";
 import { search, load, nextPage } from "./openalex.mjs";
 import { offline } from "./sample.mjs";
+import { reviewLock, updateReview } from "./reviews.mjs";
 
 const $ = (id) => document.getElementById(id);
 const local = chrome.storage.local;
@@ -79,6 +80,32 @@ async function getReviews(id) {
     ]),
   );
 }
+async function syncReviews() {
+  const current = scan;
+  if (!current || demo()) return;
+  const fresh = await getReviews(current.profile.id);
+  if (current !== scan) return;
+  reviews = fresh;
+  render();
+}
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || demo()) return;
+  const keys = Object.keys(changes);
+  if (!scan) {
+    if (keys.some((key) => /^(profile|decision):/.test(key)))
+      recent().catch((e) => tell(e.message));
+    return;
+  }
+  const id = scan.profile.id;
+  const profileChange = changes["profile:" + id];
+  if (profileChange && !profileChange.newValue) {
+    $("edit").close();
+    reset();
+    return;
+  }
+  if (keys.some((key) => key.startsWith(verdictKey(id))))
+    syncReviews().catch((e) => tell(e.message));
+});
 async function remember(s) {
   const scans = (await local.getKeys()).filter((k) => k.startsWith("scan:"));
   const previous = Object.entries(await local.get(scans))
@@ -176,7 +203,7 @@ $("forget").onclick = async () => {
     )
   )
     return;
-  await local.clear();
+  await navigator.locks.request(reviewLock, () => local.clear());
   await chrome.storage.session.clear();
   location.replace(chrome.runtime.getURL("index.html"));
 };
@@ -413,37 +440,49 @@ function card(row, r) {
     actions.append(
       button(
         "No use confirmed",
-        () => save(row, { kind: "skip", row }),
+        () => save(row, r, { kind: "skip", row }),
         "link faint",
       ),
     );
   if (r)
     actions.append(
-      button("Undo decision", () => save(row, null), "link faint"),
+      button("Undo decision", () => save(row, r, null), "link faint"),
     );
   art.append(actions);
   return art;
 }
 
-async function save(row, value) {
+async function save(row, expected, value) {
   try {
-    if (!demo()) {
+    if (demo()) {
+      if (value) reviews[row.id] = value;
+      else delete reviews[row.id];
+      render();
+    } else {
       const key = verdictKey(scan.profile.id) + row.id;
-      if (value) await local.set({ [key]: value });
-      else await local.remove(key);
+      const saved = await updateReview(local, key, expected, value);
+      await syncReviews();
+      if (!saved) {
+        const message =
+          "Another tab changed this decision. Your change was not saved.";
+        if ($("edit").open)
+          alert(
+            message +
+              " Copy any draft notes before closing and reopening the form.",
+          );
+        else tell(message);
+        return;
+      }
     }
-    if (value) reviews[row.id] = value;
-    else delete reviews[row.id];
     $("edit").close();
     tell();
-    render();
   } catch (e) {
     if ($("edit").open) alert(e.message);
     else tell(e.message);
   }
 }
 function edit(row, r) {
-  editing = row;
+  editing = { row, expected: r };
   $("review").reset();
   $("reviewTitle").textContent = row.title;
   $("context").textContent =
@@ -481,20 +520,31 @@ $("review").onsubmit = (e) => {
     );
     return;
   }
-  save(editing, { row: editing, kind: "use", team, source, url, note });
+  save(editing.row, editing.expected, {
+    row: editing.row,
+    kind: "use",
+    team,
+    source,
+    url,
+    note,
+  });
 };
 $("download").onclick = () => {
-  const { score, reviewed } = summary(scan.rows, reviews);
-  const data = {
-    version: 1,
-    asOf: dateISO(),
-    fictional: demo(),
-    score,
-    reviewed,
-    scan,
-    reviews,
-  };
-  downloadJSON(scan.profile.id, data);
+  task("Preparing evidence…", async () => {
+    const current = scan;
+    const fictional = demo();
+    const records = fictional ? reviews : await getReviews(current.profile.id);
+    const { score, reviewed } = summary(current.rows, records);
+    downloadJSON(current.profile.id, {
+      version: 1,
+      asOf: dateISO(),
+      fictional,
+      score,
+      reviewed,
+      scan: current,
+      reviews: records,
+    });
+  });
 };
 function downloadJSON(name, data) {
   const url = URL.createObjectURL(
